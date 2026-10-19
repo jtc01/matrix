@@ -1,0 +1,70 @@
+#ifndef MAT_H
+#define MAT_H
+
+#include <stdio.h>
+
+/* Return codes: 0 on success, negative on error. */
+enum {
+    MAT_OK        =  0,
+    MAT_ERR_ALLOC = -1,  /* allocation failed            */
+    MAT_ERR_ARG   = -2,  /* NULL pointer or bad argument */
+    MAT_ERR_SHAPE = -3   /* shapes incompatible          */
+};
+
+/*
+ * Row-major float matrix.
+ *
+ * Element (i, j) lives at data[i * stride + j].
+ * For a freshly created matrix, stride == cols. A view into a larger
+ * matrix keeps the parent's stride, so rows are not contiguous.
+ */
+typedef struct {
+    float *data;
+    int    rows;
+    int    cols;
+    int    stride;  /* elements between the starts of consecutive rows */
+    int    owns;    /* 1: mat_free releases data; 0: this is a view    */
+} Mat;
+
+/* ---- Lifecycle (caller owns the Mat struct itself) ------------------ */
+
+/* Initialize *m as a zero-filled rows x cols matrix (64-byte aligned). */
+int  mat_create(Mat *m, int rows, int cols);
+
+/* Release the buffer if owned, and reset *m to an empty matrix. */
+void mat_free(Mat *m);
+
+/* ---- Heap-allocated handles (convenient for ctypes / opaque use) ---- */
+
+Mat *mat_new(int rows, int cols);   /* returns NULL on failure */
+void mat_delete(Mat *m);            /* mat_free + free the struct */
+
+/* ---- Views and copies ----------------------------------------------- */
+
+/* Make *out a non-owning view of a sub-block of src. No data is copied.
+ * The view is only valid while src's buffer is alive. */
+int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out);
+
+/* Copy src into dst. Shapes must match; strides may differ. */
+int  mat_copy(const Mat *src, Mat *dst);
+
+/* ---- Element access ------------------------------------------------- */
+
+static inline float *mat_ptr(const Mat *m, int i, int j) {
+    return &m->data[(size_t)i * (size_t)m->stride + (size_t)j];
+}
+
+static inline float mat_get(const Mat *m, int i, int j) {
+    return *mat_ptr(m, i, j);
+}
+
+static inline void mat_set(Mat *m, int i, int j, float v) {
+    *mat_ptr(m, i, j) = v;
+}
+
+/* ---- Utilities ------------------------------------------------------ */
+
+void mat_fill(Mat *m, float value);
+void mat_print(const Mat *m, FILE *out);
+
+#endif /* MAT_H */
