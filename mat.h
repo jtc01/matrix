@@ -43,7 +43,23 @@ void mat_delete(Mat *m);            /* mat_free + free the struct */
 
 /* Make *out a non-owning view of a sub-block of src. No data is copied.
  * The view is only valid while src's buffer is alive. */
-int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out);
+int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out) {
+    if (src == NULL || out == NULL) {
+        return MAT_ERR_ARG;
+    }
+    if (row0 < 0 || col0 < 0 || rows <= 0 || cols <= 0) {
+        return MAT_ERR_ARG;
+    }
+    if (row0 + rows > src->rows || col0 + cols > src->cols) {
+        return MAT_ERR_SHAPE;
+    }
+    out->data = mat_ptr(src, row0, col0);
+    out->rows = rows;
+    out->cols = cols;
+    out->stride = src->stride;
+    out->owns = 0;
+    return MAT_OK;
+}
 
 /* Copy src into dst. Shapes must match; strides may differ. */
 int  mat_copy(const Mat *src, Mat *dst);
