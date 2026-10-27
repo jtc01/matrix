@@ -83,11 +83,47 @@ void mat_print(const Mat *m, FILE *out){
     if (m == NULL || m->data == NULL || out == NULL) {
         return;
     }
-    
+
     for (int i = 0; i < m->rows; i++) {
         for (int j = 0; j < m->cols; j++) {
             fprintf(out, "%f ", mat_get(m, i, j));
         }
         fprintf(out, "\n");
+    }
+}
+
+void add_matrices(const Mat *a, const Mat *b, Mat *result) {
+    if (a == NULL || b == NULL || result == NULL) {
+        return;
+    }
+    if (a->rows != b->rows || a->cols != b->cols ||
+        a->rows != result->rows || a->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float sum = mat_get(a, i, j) + mat_get(b, i, j);
+            mat_set(result, i, j, sum);
+        }
+    }
+}
+
+void multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
+    if (a == NULL || b == NULL || result == NULL) {
+        return;
+    }
+    if (a->cols != b->rows || a->rows != result->rows || b->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < b->cols; j++) {
+            float sum = 0.0f;
+            for (int k = 0; k < a->cols; k++) {
+                sum += mat_get(a, i, k) * mat_get(b, k, j);
+            }
+            mat_set(result, i, j, sum);
+        }
     }
 }
