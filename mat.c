@@ -246,6 +246,59 @@ void divide_scalar(const Mat *m, float scalar, Mat *result) {
     }
 }
 
+//IN-PLACE SCALAR OPERATIONS
+void add_scalar_(Mat *m, float scalar) {
+    if (m == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float sum = mat_get(m, i, j) + scalar;
+            mat_set(m, i, j, sum);
+        }
+    }
+}
+
+void subtract_scalar_(Mat *m, float scalar) {
+    if (m == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float difference = mat_get(m, i, j) - scalar;
+            mat_set(m, i, j, difference);
+        }
+    }
+}
+
+void multiply_scalar_(Mat *m, float scalar) {
+    if (m == NULL) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float product = mat_get(m, i, j) * scalar;
+            mat_set(m, i, j, product);
+        }
+    }
+}
+
+void divide_scalar_(Mat *m, float scalar) {
+    if (m == NULL || scalar == 0) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float quotient = mat_get(m, i, j) / scalar;
+            mat_set(m, i, j, quotient);
+        }
+    }
+}
+
 //TRANSPOSITION
 void transpose(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
@@ -324,6 +377,41 @@ void softmax(const Mat *m, Mat *result) {
         for (int j = 0; j < m->cols; j++) {
             float value = mat_get(m, i, j);
             mat_set(result, i, j, expf(value));
+        }
+    }
+
+    // Normalize the values
+    for (int j = 0; j < result->cols; j++) {
+        float sum = 0.0f;
+        for (int i = 0; i < result->rows; i++) {
+            sum += mat_get(result, i, j);
+        }
+        for (int i = 0; i < result->rows; i++) {
+            float value = mat_get(result, i, j);
+            mat_set(result, i, j, value / sum);
+        }
+    }
+}
+
+void stable_softmax(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        float max_value = mat_get(m, i, 0);
+        for (int j = 1; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            if (value > max_value) {
+                max_value = value;
+            }
+        }
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            mat_set(result, i, j, expf(value - max_value));
         }
     }
 
