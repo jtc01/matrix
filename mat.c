@@ -1,5 +1,9 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "mat.h"
+#include <time.h>
+
+#define PI 3.14159265358979323846
 
 //MATRIX CREATION/DELETION FUNCTIONS
 int  mat_create(Mat *m, int rows, int cols) {
@@ -556,3 +560,65 @@ void argmax_reduction(const Mat *m, Mat *result, int axis) {
     }
 }
 
+//RANDOM INITIALIZATION
+void xavier_initialization(Mat *m, int distribution, int in, int out) {
+    if (m == NULL) {
+        return;
+    }
+
+    srand(time(NULL));
+    if (distribution == 0) {
+        // Normal distribution
+        float var = 2.0f / (in + out);
+        for (int i = 0; i < m->rows; i++) {
+            for (int j = 0; j < m->cols; j++) {
+                // Initialize with Box-Muller transform
+                double u1 = (double)rand() / (double)RAND_MAX;
+                double u2 = (double)rand() / (double)RAND_MAX;
+                float val = sqrtf(-2.0f * logf(u1)) * cosf(2.0f * PI * u2) * sqrtf(var);
+                mat_set(m, i, j, val);
+            }
+        }
+    }
+    if (distribution == 1) {
+        // Uniform distribution
+        float range = sqrtf(6.0f / (in + out));
+        for (int i = 0; i < m->rows; i++) {
+            for (int j = 0; j < m->cols; j++) {
+                float val = ((float)rand() / (float)RAND_MAX - 0.5f) * 2.0f * range;
+                mat_set(m, i, j, val);
+            }
+        }
+    }
+}
+
+void he_initialization(const Mat *m, int distribution, int in) {
+    if (m == NULL) {
+        return;
+    }
+
+    srand(time(NULL));
+    if (distribution == 0) {
+        // Normal distribution
+        float var = 2.0f / in;
+        for (int i = 0; i < m->rows; i++) {
+            for (int j = 0; j < m->cols; j++) {
+                // Initialize with Box-Muller transform
+                double u1 = (double)rand() / (double)RAND_MAX;
+                double u2 = (double)rand() / (double)RAND_MAX;
+                float val = sqrtf(-2.0f * logf(u1)) * cosf(2.0f * PI * u2) * sqrtf(var);
+                mat_set(m, i, j, val);
+            }
+        }
+    }
+    if (distribution == 1) {
+        // Uniform distribution
+        float range = sqrtf(6.0f / in);
+        for (int i = 0; i < m->rows; i++) {
+            for (int j = 0; j < m->cols; j++) {
+                float val = ((float)rand() / (float)RAND_MAX - 0.5f) * 2.0f * range;
+                mat_set(m, i, j, val);
+            }
+        }
+    }
+}
