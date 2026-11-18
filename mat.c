@@ -115,7 +115,65 @@ void multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-//ELEMENTWISE ACTIVATIONS
+void multiply_transpose(const Mat *a, const Mat *b, Mat *result) {
+    if (a == NULL || b == NULL || result == NULL){
+        return;
+    }
+
+    if (a->rows != b->rows || a->cols != result->rows || b->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < a->cols; i++) {          // Changed from a->rows
+        for (int j = 0; j < b->cols; j++) {
+            float sum = 0.0f;
+            for (int k = 0; k < a->rows; k++) {  // Changed from a->cols
+                sum += mat_get(a, k, i) * mat_get(b, k, j);
+            }
+            mat_set(result, i, j, sum);
+        }
+    }
+}
+
+void multiply_by_transpose(const Mat *a, const Mat *b, Mat *result) {
+    if (a == NULL || b == NULL || result == NULL) {
+        return;
+    }
+    if (a->cols != b->cols || a->rows != result->rows || b->rows != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < b->rows; j++) {
+            float sum = 0.0f;
+            for (int k = 0; k < a->cols; k++) {
+                sum += mat_get(a, i, k) * mat_get(b, j, k);
+            }
+            mat_set(result, i, j, sum);
+        }
+    }
+}
+
+void multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result) {
+    if (a == NULL || b == NULL || c == NULL || result == NULL) {
+        return;
+    }
+    if (a->cols != b->rows || a->rows != result->rows || b->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < b->cols; j++) {
+            float sum = 0.0f;
+            for (int k = 0; k < a->cols; k++) {
+                sum += mat_get(a, i, k) * mat_get(b, k, j);
+            }
+            mat_set(result, i, j, sum + mat_get(c, i, j));
+        }
+    }
+}
+
+//ELEMENTWISE OPERATIONS
 void add_matrices(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
@@ -128,6 +186,22 @@ void add_matrices(const Mat *a, const Mat *b, Mat *result) {
     for (int i = 0; i < a->rows; i++) {
         for (int j = 0; j < a->cols; j++) {
             float sum = mat_get(a, i, j) + mat_get(b, i, j);
+            mat_set(result, i, j, sum);
+        }
+    }
+}
+
+void add_scalar_multiplied_matrix(const Mat *m, float scalar, const Mat *c, Mat *result) {
+    if (m == NULL || c == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != c->rows || m->cols != c->cols || m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float sum = mat_get(m, i, j) * scalar + mat_get(c, i, j);
             mat_set(result, i, j, sum);
         }
     }
@@ -246,7 +320,7 @@ void divide_scalar(const Mat *m, float scalar, Mat *result) {
     }
 }
 
-//IN-PLACE SCALAR OPERATIONS
+//IN-PLACE OPERATIONS
 void add_scalar_(Mat *m, float scalar) {
     if (m == NULL) {
         return;
@@ -295,6 +369,54 @@ void divide_scalar_(Mat *m, float scalar) {
         for (int j = 0; j < m->cols; j++) {
             float quotient = mat_get(m, i, j) / scalar;
             mat_set(m, i, j, quotient);
+        }
+    }
+}
+
+void sqrt(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            mat_set(result, i, j, sqrtf(value));
+        }
+    }
+}
+
+void exp(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            mat_set(result, i, j, expf(value));
+        }
+    }
+}
+
+void log(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            mat_set(result, i, j, logf(value));
         }
     }
 }
@@ -427,6 +549,57 @@ void stable_softmax(const Mat *m, Mat *result) {
         }
     }
 }
+//ACTIVATION DERIVATIVES
+void d_sigmoid(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            float sig = 1.0f / (1.0f + expf(-value));
+            mat_set(result, i, j, sig * (1.0f - sig));
+        }
+    }
+}
+
+void d_relu(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            mat_set(result, i, j, value > 0.0f ? 1.0f : 0.0f);
+        }
+    }
+}
+
+void d_tanh(const Mat *m, Mat *result) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float value = mat_get(m, i, j);
+            float tanh_value = tanhf(value);
+            mat_set(result, i, j, 1.0f - tanh_value * tanh_value);
+        }
+    }
+}
+
 
 //BROADCASTING
 void add_vector_and_matrix(const Mat *vector, const Mat *matrix, Mat *result) {
