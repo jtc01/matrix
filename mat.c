@@ -2,38 +2,57 @@
 #include <stdlib.h>
 #include "mat.h"
 #include <time.h>
+#include <math.h>
 
 #define PI 3.14159265358979323846
 
 //MATRIX CREATION/DELETION FUNCTIONS
-int  mat_create(Mat *m, int rows, int cols) {
+int mat_create(Mat *m, int rows, int cols) {
     if (m == NULL || rows <= 0 || cols <= 0) {
         return MAT_ERR_ARG;
     }
-    m->rows = rows;
-    m->cols = cols;
-    m->stride = cols;
-    m->owns = 1;
-    size_t size = (size_t)rows * (size_t)cols * sizeof(float);
-    m->data = (float *)aligned_alloc(64, size);
-    if (m->data == NULL) {
+
+    /* Compute the size in size_t, and reject anything that would overflow. */
+    size_t r = (size_t)rows;
+    size_t c = (size_t)cols;
+    if (r > SIZE_MAX / c / sizeof(float)) {
         return MAT_ERR_ALLOC;
     }
-    for (int i = 0; i < rows * cols; i++) {
-        m->data[i] = 0.0f;
+
+    /* aligned_alloc requires the size to be a multiple of the alignment. */
+    size_t bytes  = r * c * sizeof(float);
+    size_t padded = (bytes + 63u) & ~(size_t)63u;
+    if (padded < bytes) {
+        return MAT_ERR_ALLOC;
     }
+
+    float *buf = (float *)aligned_alloc(64, padded);
+    if (buf == NULL) {
+        return MAT_ERR_ALLOC;
+    }
+    memset(buf, 0, bytes);
+
+    /* Only touch *m once everything has succeeded. */
+    m->data   = buf;
+    m->rows   = rows;
+    m->cols   = cols;
+    m->stride = cols;
+    m->owns   = 1;
     return MAT_OK;
 }
 
 void mat_free(Mat *m) {
-    if (m && m->owns) {
-        aligned_free(m->data);
+    if (m == NULL) {
+        return;
     }
-    m->data = NULL;
-    m->rows = 0;
-    m->cols = 0;
+    if (m->owns) {
+        free(m->data);   /* aligned_alloc memory is released with free() */
+    }
+    m->data   = NULL;
+    m->rows   = 0;
+    m->cols   = 0;
     m->stride = 0;
-    m->owns = 0;
+    m->owns   = 0;
 }
 
 Mat *mat_new(int rows, int cols) {
@@ -439,7 +458,7 @@ void transpose(const Mat *m, Mat *result) {
 
 
 // ACTIVATION FUNCTIONS
-void sigmoid(const Mat *m, Mat *result) {
+void mat_sigmoid(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -455,7 +474,7 @@ void sigmoid(const Mat *m, Mat *result) {
     }
 }
 
-void relu(const Mat *m, Mat *result) {
+void mat_relu(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -471,7 +490,7 @@ void relu(const Mat *m, Mat *result) {
     }
 }
 
-void tanh(const Mat *m, Mat *result) {
+void mat_tanh(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -487,7 +506,7 @@ void tanh(const Mat *m, Mat *result) {
     }
 }
 
-void softmax(const Mat *m, Mat *result) {
+void mat_softmax(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -495,62 +514,88 @@ void softmax(const Mat *m, Mat *result) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
+    if (axis == 0) {
+        // Softmax along rows (each column adds to 1)
         for (int j = 0; j < m->cols; j++) {
-            float value = mat_get(m, i, j);
-            mat_set(result, i, j, expf(value));
-        }
-    }
-
-    // Normalize the values
-    for (int j = 0; j < result->cols; j++) {
-        float sum = 0.0f;
-        for (int i = 0; i < result->rows; i++) {
-            sum += mat_get(result, i, j);
-        }
-        for (int i = 0; i < result->rows; i++) {
-            float value = mat_get(result, i, j);
-            mat_set(result, i, j, value / sum);
-        }
-    }
-}
-
-void stable_softmax(const Mat *m, Mat *result) {
-    if (m == NULL || result == NULL) {
-        return;
-    }
-    if (m->rows != result->rows || m->cols != result->cols) {
-        return;
-    }
-
-    for (int i = 0; i < m->rows; i++) {
-        float max_value = mat_get(m, i, 0);
-        for (int j = 1; j < m->cols; j++) {
-            float value = mat_get(m, i, j);
-            if (value > max_value) {
-                max_value = value;
+            float sum = 0.0f;
+            for (int i = 0; i < m->rows; i++) {
+                float value = mat_get(m, i, j);
+                sum += expf(value);
+            }
+            for (int i = 0; i < m->rows; i++) {
+                float value = mat_get(m, i, j);
+                mat_set(result, i, j, expf(value) / sum);
             }
         }
-        for (int j = 0; j < m->cols; j++) {
-            float value = mat_get(m, i, j);
-            mat_set(result, i, j, expf(value - max_value));
-        }
-    }
-
-    // Normalize the values
-    for (int j = 0; j < result->cols; j++) {
-        float sum = 0.0f;
-        for (int i = 0; i < result->rows; i++) {
-            sum += mat_get(result, i, j);
-        }
-        for (int i = 0; i < result->rows; i++) {
-            float value = mat_get(result, i, j);
-            mat_set(result, i, j, value / sum);
+    } else {
+        // Softmax along columns (each row adds to 1)
+        for (int i = 0; i < m->rows; i++) {
+            float sum = 0.0f;
+            for (int j = 0; j < m->cols; j++) {
+                float value = mat_get(m, i, j);
+                sum += expf(value);
+            }
+            for (int j = 0; j < m->cols; j++) {
+                float value = mat_get(m, i, j);
+                mat_set(result, i, j, expf(value) / sum);
+            }
         }
     }
 }
+
+void mat_stable_softmax(const Mat *m, Mat *result, int axis) {
+    if (m == NULL || result == NULL) {
+        return;
+    }
+    if (m->rows != result->rows || m->cols != result->cols) {
+        return;
+    }
+
+    if (axis == 0) {
+        // Stable softmax along rows (columns add to 1)
+        for (int j = 0; j < m->cols; j++) {
+            float max_value = mat_get(m, 0, j);
+            for (int i = 1; i < m->rows; i++) {
+                float value = mat_get(m, i, j);
+                if (value > max_value) {
+                    max_value = value;
+                }
+            }
+            float sum = 0.0f;
+            for (int i = 0; i < m->rows; i++) {
+                float value = mat_get(m, i, j);
+                sum += expf(value - max_value);
+            }
+            for (int i = 0; i < m->rows; i++) {
+                float value = mat_get(m, i, j);
+                mat_set(result, i, j, expf(value - max_value) / sum);
+            }
+        }
+    } else {
+        // Stable softmax along columns (rows add to 1)
+        for (int i = 0; i < m->rows; i++) {
+            float max_value = mat_get(m, i, 0);
+            for (int j = 1; j < m->cols; j++) {
+                float value = mat_get(m, i, j);
+                if (value > max_value) {
+                    max_value = value;
+                }
+            }
+            float sum = 0.0f;
+            for (int j = 0; j < m->cols; j++) {
+                float value = mat_get(m, i, j);
+                sum += expf(value - max_value);
+            }
+            for (int j = 0; j < m->cols; j++) {
+                float value = mat_get(m, i, j);
+                mat_set(result, i, j, expf(value - max_value) / sum);
+            }
+        }
+    }
+}
+
 //ACTIVATION DERIVATIVES
-void d_sigmoid(const Mat *m, Mat *result) {
+void mat_d_sigmoid(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -567,7 +612,7 @@ void d_sigmoid(const Mat *m, Mat *result) {
     }
 }
 
-void d_relu(const Mat *m, Mat *result) {
+void mat_d_relu(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -583,7 +628,7 @@ void d_relu(const Mat *m, Mat *result) {
     }
 }
 
-void d_tanh(const Mat *m, Mat *result) {
+void mat_d_tanh(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -822,65 +867,61 @@ void argmax_reduction(const Mat *m, Mat *result, int axis) {
 }
 
 //RANDOM INITIALIZATION
+/* Call once at program start. seed == 0 means "seed from the clock".
+ * Pass a fixed nonzero seed for reproducible runs. */
+void mat_seed(unsigned int seed) {
+    if (seed == 0) {
+        seed = (unsigned int)time(NULL);
+    }
+    srand(seed);
+}
+
+/* Uniform in the open interval (0, 1): never exactly 0 or 1. */
+static float rand_uniform01(void) {
+    return (float)(((double)rand() + 1.0) / ((double)RAND_MAX + 2.0));
+}
+
+/* Standard normal sample via Box-Muller. u1 > 0, so log(u1) is finite. */
+static float rand_normal(void) {
+    double u1 = (double)rand_uniform01();
+    double u2 = (double)rand_uniform01();
+    return (float)(sqrtf(-2.0 * logf(u1)) * cosf(2.0 * PI * u2));
+}
+
+/* distribution 0: normal with std = scale
+ * distribution 1: uniform on [-scale, +scale] */
+static void fill_random(Mat *m, int distribution, float scale) {
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            float val;
+            if (distribution == 0) {
+                val = rand_normal() * scale;
+            } else {
+                val = (rand_uniform01() * 2.0f - 1.0f) * scale;
+            }
+            mat_set(m, i, j, val);
+        }
+    }
+}
+
 void xavier_initialization(Mat *m, int distribution, int in, int out) {
-    if (m == NULL) {
+    if (m == NULL || m->data == NULL || in + out <= 0) {
         return;
     }
-
-    srand(time(NULL));
     if (distribution == 0) {
-        // Normal distribution
-        float var = 2.0f / (in + out);
-        for (int i = 0; i < m->rows; i++) {
-            for (int j = 0; j < m->cols; j++) {
-                // Initialize with Box-Muller transform
-                double u1 = (double)rand() / (double)RAND_MAX;
-                double u2 = (double)rand() / (double)RAND_MAX;
-                float val = sqrtf(-2.0f * logf(u1)) * cosf(2.0f * PI * u2) * sqrtf(var);
-                mat_set(m, i, j, val);
-            }
-        }
-    }
-    if (distribution == 1) {
-        // Uniform distribution
-        float range = sqrtf(6.0f / (in + out));
-        for (int i = 0; i < m->rows; i++) {
-            for (int j = 0; j < m->cols; j++) {
-                float val = ((float)rand() / (float)RAND_MAX - 0.5f) * 2.0f * range;
-                mat_set(m, i, j, val);
-            }
-        }
+        fill_random(m, 0, sqrtf(2.0f / (float)(in + out)));
+    } else if (distribution == 1) {
+        fill_random(m, 1, sqrtf(6.0f / (float)(in + out)));
     }
 }
 
-void he_initialization(const Mat *m, int distribution, int in) {
-    if (m == NULL) {
+void he_initialization(Mat *m, int distribution, int in) {
+    if (m == NULL || m->data == NULL || in <= 0) {
         return;
     }
-
-    srand(time(NULL));
     if (distribution == 0) {
-        // Normal distribution
-        float var = 2.0f / in;
-        for (int i = 0; i < m->rows; i++) {
-            for (int j = 0; j < m->cols; j++) {
-                // Initialize with Box-Muller transform
-                double u1 = (double)rand() / (double)RAND_MAX;
-                double u2 = (double)rand() / (double)RAND_MAX;
-                float val = sqrtf(-2.0f * logf(u1)) * cosf(2.0f * PI * u2) * sqrtf(var);
-                mat_set(m, i, j, val);
-            }
-        }
-    }
-    if (distribution == 1) {
-        // Uniform distribution
-        float range = sqrtf(6.0f / in);
-        for (int i = 0; i < m->rows; i++) {
-            for (int j = 0; j < m->cols; j++) {
-                float val = ((float)rand() / (float)RAND_MAX - 0.5f) * 2.0f * range;
-                mat_set(m, i, j, val);
-            }
-        }
+        fill_random(m, 0, sqrtf(2.0f / (float)in));
+    } else if (distribution == 1) {
+        fill_random(m, 1, sqrtf(6.0f / (float)in));
     }
 }
-

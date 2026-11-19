@@ -39,6 +39,23 @@ void mat_free(Mat *m);
 Mat *mat_new(int rows, int cols);   /* returns NULL on failure */
 void mat_delete(Mat *m);            /* mat_free + free the struct */
 
+/* Copy src into dst. Shapes must match; strides may differ. */
+int  mat_copy(const Mat *src, Mat *dst);
+
+/* ---- Element access ------------------------------------------------- */
+
+static inline float *mat_ptr(const Mat *m, int i, int j) {
+    return &m->data[(size_t)i * (size_t)m->stride + (size_t)j];
+}
+
+static inline float mat_get(const Mat *m, int i, int j) {
+    return *mat_ptr(m, i, j);
+}
+
+static inline void mat_set(Mat *m, int i, int j, float v) {
+    *mat_ptr(m, i, j) = v;
+}
+
 /* ---- Views and copies ----------------------------------------------- */
 
 /* Make *out a non-owning view of a sub-block of src. No data is copied.
@@ -59,23 +76,6 @@ int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out) 
     out->stride = src->stride;
     out->owns = 0;
     return MAT_OK;
-}
-
-/* Copy src into dst. Shapes must match; strides may differ. */
-int  mat_copy(const Mat *src, Mat *dst);
-
-/* ---- Element access ------------------------------------------------- */
-
-static inline float *mat_ptr(const Mat *m, int i, int j) {
-    return &m->data[(size_t)i * (size_t)m->stride + (size_t)j];
-}
-
-static inline float mat_get(const Mat *m, int i, int j) {
-    return *mat_ptr(m, i, j);
-}
-
-static inline void mat_set(Mat *m, int i, int j, float v) {
-    *mat_ptr(m, i, j) = v;
 }
 
 /* ---- Utilities ------------------------------------------------------ */
