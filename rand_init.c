@@ -6,6 +6,7 @@
 
 #define PI 3.14159265358979323846
 
+//Define random seed
 void mat_seed(unsigned int seed) {
     if (seed == 0) {
         seed = (unsigned int)time(NULL);
@@ -41,7 +42,9 @@ static void fill_random(Mat *m, int distribution, float scale) {
     }
 }
 
-void xavier_initialization(Mat *m, int distribution, int in, int out) {
+//0: Normal: Mean = 0, Standard Deviation = sqrt(2/(in + out))
+//1: Uniform: (-sqrt(6/(in + out)), sqrt(6/(in + out)))
+void xavier(Mat *m, int distribution, int in, int out) {
     if (m == NULL || m->data == NULL || in + out <= 0) {
         return;
     }
@@ -52,7 +55,9 @@ void xavier_initialization(Mat *m, int distribution, int in, int out) {
     }
 }
 
-void he_initialization(Mat *m, int distribution, int in) {
+//0: Normal: Mean = 0, Standard Deviation = sqrt(2/in)
+//1: Uniform: (-sqrt(6/in), sqrt(6/in))
+void he(Mat *m, int distribution, int in) {
     if (m == NULL || m->data == NULL || in <= 0) {
         return;
     }

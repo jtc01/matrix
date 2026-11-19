@@ -4,7 +4,9 @@
 #include <time.h>
 
 //MATRIX MULTIPLICATION
-void multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
+
+//RESULT = AB
+void mat_multiply(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }
@@ -23,7 +25,8 @@ void multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-void multiply_transpose(const Mat *a, const Mat *b, Mat *result) {
+//RESULT = (A^T)B
+void mat_multiply_transpose(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL){
         return;
     }
@@ -43,7 +46,8 @@ void multiply_transpose(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-void multiply_by_transpose(const Mat *a, const Mat *b, Mat *result) {
+//RESULT = AB^T
+void mat_multiply_by_transpose(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }
@@ -61,8 +65,9 @@ void multiply_by_transpose(const Mat *a, const Mat *b, Mat *result) {
         }
     }
 }
-
-void multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result) {
+    
+//RESULT = AB + C
+void mat_multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result) {
     if (a == NULL || b == NULL || c == NULL || result == NULL) {
         return;
     }

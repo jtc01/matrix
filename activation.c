@@ -4,6 +4,9 @@
 #include <time.h>
 #include <math.h>
 
+/*Neural Network Activation Functions*/
+
+//f(x) = 1 / (1 + e^(-x))
 void mat_sigmoid(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -20,6 +23,7 @@ void mat_sigmoid(const Mat *m, Mat *result) {
     }
 }
 
+//f(x) = max(0, x)
 void mat_relu(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -36,6 +40,7 @@ void mat_relu(const Mat *m, Mat *result) {
     }
 }
 
+//f(x) = tanh(x) = (e^x - e^(-x)) / (e^x + e^(-x)) = (e^(2x) - 1) / (e^(2x) + 1)
 void mat_tanh(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -52,44 +57,8 @@ void mat_tanh(const Mat *m, Mat *result) {
     }
 }
 
+// f(x_i) = e^(x_i) / sum(e^(x_j))
 void mat_softmax(const Mat *m, Mat *result, int axis) {
-    if (m == NULL || result == NULL) {
-        return;
-    }
-    if (m->rows != result->rows || m->cols != result->cols) {
-        return;
-    }
-
-    if (axis == 0) {
-        // Softmax along rows (each column adds to 1)
-        for (int j = 0; j < m->cols; j++) {
-            float sum = 0.0f;
-            for (int i = 0; i < m->rows; i++) {
-                float value = mat_get(m, i, j);
-                sum += expf(value);
-            }
-            for (int i = 0; i < m->rows; i++) {
-                float value = mat_get(m, i, j);
-                mat_set(result, i, j, expf(value) / sum);
-            }
-        }
-    } else {
-        // Softmax along columns (each row adds to 1)
-        for (int i = 0; i < m->rows; i++) {
-            float sum = 0.0f;
-            for (int j = 0; j < m->cols; j++) {
-                float value = mat_get(m, i, j);
-                sum += expf(value);
-            }
-            for (int j = 0; j < m->cols; j++) {
-                float value = mat_get(m, i, j);
-                mat_set(result, i, j, expf(value) / sum);
-            }
-        }
-    }
-}
-
-void mat_stable_softmax(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -141,6 +110,8 @@ void mat_stable_softmax(const Mat *m, Mat *result, int axis) {
 }
 
 //ACTIVATION DERIVATIVES
+
+//f'(x) = f(x)(1 - f(x)) = (1 / (1 + e^(-x))) * (1 - 1 / (1 + e^(-x)))
 void mat_d_sigmoid(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -158,6 +129,7 @@ void mat_d_sigmoid(const Mat *m, Mat *result) {
     }
 }
 
+//f'(x) = 1 if x > 0, 0 otherwise
 void mat_d_relu(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -174,6 +146,7 @@ void mat_d_relu(const Mat *m, Mat *result) {
     }
 }
 
+//f'(x) = 1 - f(x)^2 = 1-tanh(x)^2
 void mat_d_tanh(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
@@ -190,3 +163,5 @@ void mat_d_tanh(const Mat *m, Mat *result) {
         }
     }
 }
+
+//No simple universal derivative function exists for softmax, developer can use arithmatic functions situationally

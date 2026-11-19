@@ -5,7 +5,16 @@
 #include <math.h>
 
 //REDUCTION FUNCTIONS
-void sum_reduction(const Mat *m, Mat *result, int axis) {
+
+/*
+AXIS:
+0: Reduce over entire matrix to one cell
+1: Reduce along rows
+2: Reduce along columns
+*/
+
+//Reduce by sum
+void sum_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -45,7 +54,8 @@ void sum_reduction(const Mat *m, Mat *result, int axis) {
     }
 }
 
-void mean_reduction(const Mat *m, Mat *result, int axis) {
+//Reduce by mean
+void mean_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -85,7 +95,8 @@ void mean_reduction(const Mat *m, Mat *result, int axis) {
     }
 }
 
-void max_reduction(const Mat *m, Mat *result, int axis) {
+//Reduce by max value
+void max_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -134,7 +145,8 @@ void max_reduction(const Mat *m, Mat *result, int axis) {
     }
 }
 
-void argmax_reduction(const Mat *m, Mat *result, int axis) {
+//Reduce by max index
+void argmax_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }

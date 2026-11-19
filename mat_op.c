@@ -3,7 +3,8 @@
 #include "mat.h"
 #include <time.h>
 
-void add_matrices(const Mat *a, const Mat *b, Mat *result) {
+//RESULT = A + B
+void mat_add(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }
@@ -20,23 +21,25 @@ void add_matrices(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-void add_scalar_multiplied_matrix(const Mat *m, float scalar, const Mat *c, Mat *result) {
-    if (m == NULL || c == NULL || result == NULL) {
+// RESULT = Ax + B
+void mat_add_scalar_multiple(const Mat *a, float x, const Mat *b, Mat *result) {
+    if (a == NULL || b == NULL || result == NULL) {
         return;
     }
-    if (m->rows != c->rows || m->cols != c->cols || m->rows != result->rows || m->cols != result->cols) {
+    if (a->rows != b->rows || a->cols != b->cols || a->rows != result->rows || a->cols != result->cols) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float sum = mat_get(m, i, j) * scalar + mat_get(c, i, j);
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float sum = mat_get(a, i, j) * x + mat_get(b, i, j);
             mat_set(result, i, j, sum);
         }
     }
 }
 
-void elementwise_multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
+//result_ij = a_ij * b_ij for all i,j in range
+void mat_elementwise_multiply(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }
@@ -52,7 +55,8 @@ void elementwise_multiply_matrices(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-void subtract_matrices(const Mat *a, const Mat *b, Mat *result) {
+//RESULT = A - B
+void mat_subtract(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }
@@ -68,7 +72,8 @@ void subtract_matrices(const Mat *a, const Mat *b, Mat *result) {
     }
 }
 
-void divide_matrices(const Mat *a, const Mat *b, Mat *result) {
+//result_ij = a_ij / b_ij for all i,j in range
+void mat_elementwise_divide(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;
     }

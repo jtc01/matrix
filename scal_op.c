@@ -4,124 +4,134 @@
 #include <time.h>
 #include <math.h>
 
-void add_scalar(const Mat *m, float scalar, Mat *result) {
-    if (m == NULL || result == NULL) {
+//RESULT = A+xJ
+void scal_add(const Mat *a, float x, Mat *result) {
+    if (a == NULL || result == NULL) {
         return;
     }
-    if (m->rows != result->rows || m->cols != result->cols) {
+    if (a->rows != result->rows || a->cols != result->cols) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float sum = mat_get(m, i, j) + scalar;
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float sum = mat_get(a, i, j) + x;
             mat_set(result, i, j, sum);
         }
     }
 }
 
-void multiply_scalar(const Mat *m, float scalar, Mat *result) {
-    if (m == NULL || result==NULL) {
+//RESULT = xA
+void scal_multiply(const Mat *a, float x, Mat *result) {
+    if (a == NULL || result==NULL) {
         return;
     }
-    if (m->rows != result->rows || m->cols != result->cols) {
+    if (a->rows != result->rows || a->cols != result->cols) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float product = mat_get(m, i, j) * scalar;
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float product = mat_get(a, i, j) * x;
             mat_set(result, i, j, product);
         }
     }
 }
 
-void subtract_scalar(const Mat *m, float scalar, Mat *result) {
-    if (m == NULL || result == NULL){
+//RESULT = A - xJ
+void scal_subtract(const Mat *a, float x, Mat *result) {
+    if (a == NULL || result == NULL){
         return;
     }
-    if (m->rows != result->rows || m->cols != result->cols) {
+    if (a->rows != result->rows || a->cols != result->cols) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float difference = mat_get(m, i, j) - scalar;
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float difference = mat_get(a, i, j) - x;
             mat_set(result, i, j, difference);
         }
     }
 }
 
-void divide_scalar(const Mat *m, float scalar, Mat *result) {
-    if (m == NULL || result == NULL || scalar == 0) {
+//RESULT = (1/x)A
+void scal_divide(const Mat *a, float x, Mat *result) {
+    if (a == NULL || result == NULL || x == 0) {
         return;
     }
-    if (m->rows != result->rows || m->cols != result->cols) {
+    if (a->rows != result->rows || a->cols != result->cols) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float quotient = mat_get(m, i, j) / scalar;
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float quotient = mat_get(a, i, j) / x;
             mat_set(result, i, j, quotient);
         }
     }
 }
 
 //IN-PLACE OPERATIONS
-void add_scalar_(Mat *m, float scalar) {
-    if (m == NULL) {
+
+//A = A+xJ
+void scal_add_(Mat *a, float x) {
+    if (a == NULL) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float sum = mat_get(m, i, j) + scalar;
-            mat_set(m, i, j, sum);
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float sum = mat_get(a, i, j) + x;
+            mat_set(a, i, j, sum);
         }
     }
 }
 
-void subtract_scalar_(Mat *m, float scalar) {
-    if (m == NULL) {
+//A = A-xJ
+void scal_subtract_(Mat *a, float x) {
+    if (a == NULL) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float difference = mat_get(m, i, j) - scalar;
-            mat_set(m, i, j, difference);
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float difference = mat_get(a, i, j) - x;
+            mat_set(a, i, j, difference);
         }
     }
 }
 
-void multiply_scalar_(Mat *m, float scalar) {
-    if (m == NULL) {
+//A = xA
+void scal_multiply_(Mat *a, float x) {
+    if (a == NULL) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float product = mat_get(m, i, j) * scalar;
-            mat_set(m, i, j, product);
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float product = mat_get(a, i, j) * x;
+            mat_set(a, i, j, product);
         }
     }
 }
 
-void divide_scalar_(Mat *m, float scalar) {
-    if (m == NULL || scalar == 0) {
+//A = (1/x)A
+void scal_divide_(Mat *a, float x) {
+    if (a == NULL || x == 0) {
         return;
     }
 
-    for (int i = 0; i < m->rows; i++) {
-        for (int j = 0; j < m->cols; j++) {
-            float quotient = mat_get(m, i, j) / scalar;
-            mat_set(m, i, j, quotient);
+    for (int i = 0; i < a->rows; i++) {
+        for (int j = 0; j < a->cols; j++) {
+            float quotient = mat_get(a, i, j) / x;
+            mat_set(a, i, j, quotient);
         }
     }
 }
 
-void sqrt(const Mat *m, Mat *result) {
+//a_ij = sqrt(a_ij) for all i,j
+void sqrt_(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -137,7 +147,8 @@ void sqrt(const Mat *m, Mat *result) {
     }
 }
 
-void exp(const Mat *m, Mat *result) {
+//a_ij = e^a_ij for all i,j
+void exp_(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }
@@ -153,7 +164,8 @@ void exp(const Mat *m, Mat *result) {
     }
 }
 
-void log(const Mat *m, Mat *result) {
+//a_ij = ln(a_ij) for all i,j
+void log_(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
     }

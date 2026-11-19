@@ -83,4 +83,60 @@ int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out) 
 void mat_fill(Mat *m, float value);
 void mat_print(const Mat *m, FILE *out);
 
+//Scalar Operations
+void scal_add(const Mat *a, float x, Mat *result);
+void scal_multiply(const Mat *a, float x, Mat *result);
+void scal_subtract(const Mat *a, float x, Mat *result);
+void scal_divide(const Mat *a, float x, Mat *result);
+
+//In-Place Scalar Operations
+void scal_add_(Mat *a, float x);
+void scal_subtract_(Mat *a, float x);
+void scal_multiply_(Mat *a, float x);
+void scal_divide_(Mat *a, float x);
+void sqrt_(const Mat *m, Mat *result);
+void exp_(const Mat *m, Mat *result);
+void log_(const Mat *m, Mat *result);
+
+//Matrix Multiplication
+void mat_multiply(const Mat *a, const Mat *b, Mat *result);
+void mat_multiply_transpose(const Mat *a, const Mat *b, Mat *result);
+void mat_multiply_by_transpose(const Mat *a, const Mat *b, Mat *result);
+void mat_multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result);
+
+//Elementwise Operations
+void mat_elementwise_multiply(const Mat *a, const Mat *b, Mat *result);
+void mat_elementwise_divide(const Mat *a, const Mat *b, Mat *result);
+void mat_add(const Mat *a, const Mat *b, Mat *result);
+void mat_subtract(const Mat *a, const Mat *b, Mat *result);
+void mat_add_scalar_multiple(const Mat *a, float x, const Mat *b, Mat *result);
+
+//Transposition
+void transpose(const Mat *m, Mat *result);
+
+//Activation Functions
+void mat_sigmoid(const Mat *m, Mat *result);
+void mat_relu(const Mat *m, Mat *result);
+void mat_tanh(const Mat *m, Mat *result);
+void mat_softmax(const Mat *m, Mat *result, int axis);
+
+//Activation Derivatives
+void mat_d_sigmoid(const Mat *m, Mat *result);
+void mat_d_relu(const Mat *m, Mat *result);
+void mat_d_tanh(const Mat *m, Mat *result);
+
+//Random Initialization
+void mat_seed(unsigned int seed);
+static float rand_uniform01(void);
+static float rand_normal(void);
+static void fill_random(Mat *m, int distribution, float scale);
+void xavier(Mat *m, int distribution, int in, int out);
+void he(Mat *m, int distribution, int in);
+
+//Matrix reduction
+void sum_reduce(const Mat *m, Mat *result, int axis);
+void mean_reduce(const Mat *m, Mat *result, int axis);
+void max_reduce(const Mat *m, Mat *result, int axis);
+void argmax_reduce(const Mat *m, Mat *result, int axis);
+
 #endif /* MAT_H */
