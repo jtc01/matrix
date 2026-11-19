@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "mat.h"
+#include <time.h>
+#include <math.h>
+
 void mat_sigmoid(const Mat *m, Mat *result) {
     if (m == NULL || result == NULL) {
         return;

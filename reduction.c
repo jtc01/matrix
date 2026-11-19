@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "mat.h"
+#include <time.h>
+#include <math.h>
+
 //REDUCTION FUNCTIONS
 void sum_reduction(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {

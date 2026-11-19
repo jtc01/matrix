@@ -1,3 +1,8 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "mat.h"
+#include <time.h>
+
 void add_vector_and_matrix(const Mat *vector, const Mat *matrix, Mat *result) {
     if (vector == NULL || matrix == NULL || result == NULL) {
         return;

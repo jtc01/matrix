@@ -1,3 +1,8 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "mat.h"
+#include <time.h>
+
 void add_matrices(const Mat *a, const Mat *b, Mat *result) {
     if (a == NULL || b == NULL || result == NULL) {
         return;

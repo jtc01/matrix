@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "mat.h"
+#include <time.h>
+#include <math.h>
+
 void add_scalar(const Mat *m, float scalar, Mat *result) {
     if (m == NULL || result == NULL) {
         return;
