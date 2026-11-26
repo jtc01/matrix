@@ -18,7 +18,7 @@ void sum_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
-    if (axis == 1) {
+    if (axis == 0) {
         // Sum along rows
         if (result->rows != 1 || m->cols != result->cols) {
             return;
@@ -30,7 +30,7 @@ void sum_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, 0, j, sum);
         }
-    } else if (axis == 2) {
+    } else if (axis == 1) {
         // Sum along columns
         if (result->cols != 1 || m->rows != result->rows) {
             return;
@@ -42,7 +42,7 @@ void sum_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, i, 0, sum);
         }
-    } else if (axis == 0) {
+    } else if (axis == -1) {
         //Sum entire matrix
         float sum = 0.0f;
         for (int i = 0; i < m->rows; i++) {
@@ -59,7 +59,7 @@ void mean_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
-    if (axis == 1) {
+    if (axis == 0) {
         // Mean along rows
         if (result->rows != 1 || m->cols != result->cols) {
             return;
@@ -71,7 +71,7 @@ void mean_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, 0, j, sum / m->rows);
         }
-    } else if (axis == 2) {
+    } else if (axis == 1) {
         // Mean along columns
         if (result->cols != 1 || m->rows != result->rows) {
             return;
@@ -83,7 +83,7 @@ void mean_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, i, 0, sum / m->cols);
         }
-    } else if (axis == 0) {
+    } else if (axis == -1) {
         // Mean of entire matrix
         float sum = 0.0f;
         for (int i = 0; i < m->rows; i++) {
@@ -100,7 +100,7 @@ void max_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
-    if (axis == 1) {
+    if (axis == 0) {
         // Max along rows
         if (result->rows != 1 || m->cols != result->cols) {
             return;
@@ -115,7 +115,7 @@ void max_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, 0, j, max_val);
         }
-    } else if (axis == 2) {
+    } else if (axis == 1) {
         // Max along columns
         if (result->cols != 1 || m->rows != result->rows) {
             return;
@@ -130,7 +130,7 @@ void max_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, i, 0, max_val);
         }
-    } else if (axis == 0) {
+    } else if (axis == -1) {
         // Max of entire matrix
         float max_val = mat_get(m, 0, 0);
         for (int i = 0; i < m->rows; i++) {
@@ -150,7 +150,7 @@ void argmax_reduce(const Mat *m, Mat *result, int axis) {
     if (m == NULL || result == NULL) {
         return;
     }
-    if (axis == 1) {
+    if (axis == 0) {
         // Argmax along rows
         if (result->rows != 1 || m->cols != result->cols) {
             return;
@@ -167,7 +167,7 @@ void argmax_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, 0, j, argmax_val);
         }
-    } else if (axis == 2) {
+    } else if (axis == 1) {
         // Argmax along columns
         if (result->cols != 1 || m->rows != result->rows) {
             return;
@@ -184,7 +184,7 @@ void argmax_reduce(const Mat *m, Mat *result, int axis) {
             }
             mat_set(result, i, 0, argmax_val);
         }
-    } else if (axis == 0) {
+    } else if (axis == -1) {
         // Argmax of entire matrix
         float max_val = mat_get(m, 0, 0);
         int argmax_val = 0;
