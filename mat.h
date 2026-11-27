@@ -98,11 +98,14 @@ void sqrt_(const Mat *m, Mat *result);
 void exp_(const Mat *m, Mat *result);
 void log_(const Mat *m, Mat *result);
 
-//Matrix Multiplication
-void mat_multiply(const Mat *a, const Mat *b, Mat *result);
-void mat_multiply_transpose(const Mat *a, const Mat *b, Mat *result);
-void mat_multiply_by_transpose(const Mat *a, const Mat *b, Mat *result);
-void mat_multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result);
+//Matrix Multiplication (return MAT_OK, or a negative MAT_ERR_* code; result is untouched on error)
+//General form: result = alpha * op(A) * op(B) + beta * result, op(X) = X or X^T.
+//beta = 0 overwrites result, beta = 1 accumulates into it. result must not overlap a or b.
+int mat_gemm(const Mat *a, int trans_a, const Mat *b, int trans_b, Mat *result, float alpha, float beta);
+int mat_multiply(const Mat *a, const Mat *b, Mat *result);                     // result = AB
+int mat_multiply_transpose(const Mat *a, const Mat *b, Mat *result);           // result = (A^T)B
+int mat_multiply_by_transpose(const Mat *a, const Mat *b, Mat *result);        // result = AB^T
+int mat_multiply_add(const Mat *a, const Mat *b, const Mat *c, Mat *result);   // result = AB + C
 
 //Elementwise Operations
 void mat_elementwise_multiply(const Mat *a, const Mat *b, Mat *result);
