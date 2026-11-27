@@ -60,7 +60,7 @@ static inline void mat_set(Mat *m, int i, int j, float v) {
 
 /* Make *out a non-owning view of a sub-block of src. No data is copied.
  * The view is only valid while src's buffer is alive. */
-int  mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out) {
+static inline int mat_view(const Mat *src, int row0, int col0, int rows, int cols, Mat *out) {
     if (src == NULL || out == NULL) {
         return MAT_ERR_ARG;
     }
@@ -117,6 +117,10 @@ void mat_add_scalar_multiple(const Mat *a, float x, const Mat *b, Mat *result);
 //Transposition
 void transpose(const Mat *m, Mat *result);
 
+//Broadcasting
+void add_vector_and_matrix(const Mat *vector, const Mat *matrix, Mat *result);
+void get_row_sum(const Mat *m, Mat *result);
+
 //Activation Functions
 void mat_sigmoid(const Mat *m, Mat *result);
 void mat_relu(const Mat *m, Mat *result);
@@ -130,9 +134,6 @@ void mat_d_tanh(const Mat *m, Mat *result);
 
 //Random Initialization
 void mat_seed(unsigned int seed);
-static float rand_uniform01(void);
-static float rand_normal(void);
-static void fill_random(Mat *m, int distribution, float scale);
 void xavier(Mat *m, int distribution, int in, int out);
 void he(Mat *m, int distribution, int in);
 

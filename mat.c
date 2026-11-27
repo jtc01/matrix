@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include "mat.h"
 #include <time.h>
+#include <string.h>
+#include <stdint.h>
 #include <math.h>
 
 #define PI 3.14159265358979323846

@@ -19,20 +19,3 @@ void add_vector_and_matrix(const Mat *vector, const Mat *matrix, Mat *result) {
         }
     }
 }
-
-void get_row_sum(const Mat *m, Mat *result) {
-    if (m == NULL || result == NULL) {
-        return;
-    }
-    if (result->rows != 1 || m->cols != result->cols) {
-        return;
-    }
-
-    for (int j = 0; j < m->cols; j++) {
-        float sum = 0.0f;
-        for (int i = 0; i < m->rows; i++) {
-            sum += mat_get(m, i, j);
-        }
-        mat_set(result, 0, j, sum);
-    }
-}
