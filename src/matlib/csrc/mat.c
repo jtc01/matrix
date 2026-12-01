@@ -1,12 +1,9 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "mat.h"
-#include <time.h>
 #include <string.h>
 #include <stdint.h>
-#include <math.h>
-
-#define PI 3.14159265358979323846
 
 //MATRIX CREATION/DELETION FUNCTIONS
 int mat_create(Mat *m, int rows, int cols) {
@@ -116,13 +113,35 @@ void mat_print(const Mat *m, FILE *out){
     }
 }
 
+//APPLY A FUNCTION TO EVERY ELEMENT
+//result_ij = f(m_ij). result may be the same matrix as m.
+int mat_map(const Mat *m, Mat *result, float (*f)(float)) {
+    if (f == NULL || !mat_valid(m) || !mat_valid(result)) {
+        return MAT_ERR_ARG;
+    }
+    if (!mat_same_shape(m, result)) {
+        return MAT_ERR_SHAPE;
+    }
+
+    for (int i = 0; i < m->rows; i++) {
+        for (int j = 0; j < m->cols; j++) {
+            mat_set(result, i, j, f(mat_get(m, i, j)));
+        }
+    }
+    return MAT_OK;
+}
+
 //TRANSPOSITION
-void transpose(const Mat *m, Mat *result) {
-    if (m == NULL || result == NULL) {
-        return;
+//result must not overlap m: transposing in place would read cells it has already overwritten.
+int transpose(const Mat *m, Mat *result) {
+    if (!mat_valid(m) || !mat_valid(result)) {
+        return MAT_ERR_ARG;
     }
     if (m->cols != result->rows || m->rows != result->cols) {
-        return;
+        return MAT_ERR_SHAPE;
+    }
+    if (mat_overlaps(m, result)) {
+        return MAT_ERR_ARG;
     }
 
     for (int i = 0; i < m->rows; i++) {
@@ -130,4 +149,5 @@ void transpose(const Mat *m, Mat *result) {
             mat_set(result, j, i, mat_get(m, i, j));
         }
     }
+    return MAT_OK;
 }

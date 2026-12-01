@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=64", "wheel", "cffi>=1.15"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "joshs-matlib"
+version = "0.1.0"
+requires-python = ">=3.9"
+dependencies = ["numpy", "cffi>=1.15"]   # cffi is needed at runtime too
+
+[tool.setuptools.packages.find]
+where = ["src"]

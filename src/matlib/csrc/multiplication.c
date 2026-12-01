@@ -16,19 +16,7 @@
  * On error the result matrix is left unmodified.
  */
 
-/* A usable matrix has a buffer and positive dimensions. */
-static int mat_valid(const Mat *m) {
-    return m != NULL && m->data != NULL && m->rows > 0 && m->cols > 0;
-}
-
-/* True if the memory spanned by x and y overlaps. */
-static int mat_overlaps(const Mat *x, const Mat *y) {
-    const float *x0 = x->data;
-    const float *x1 = x->data + (size_t)(x->rows - 1) * (size_t)x->stride + (size_t)x->cols;
-    const float *y0 = y->data;
-    const float *y1 = y->data + (size_t)(y->rows - 1) * (size_t)y->stride + (size_t)y->cols;
-    return x0 < y1 && y0 < x1;
-}
+/* mat_valid and mat_overlaps live in mat.h. */
 
 //RESULT = alpha * op(A) * op(B) + beta * RESULT, where op(X) is X or X^T
 //trans_a / trans_b: nonzero means use the transpose of that operand

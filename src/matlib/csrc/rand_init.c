@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "mat.h"
@@ -44,26 +45,34 @@ static void fill_random(Mat *m, int distribution, float scale) {
 
 //0: Normal: Mean = 0, Standard Deviation = sqrt(2/(in + out))
 //1: Uniform: (-sqrt(6/(in + out)), sqrt(6/(in + out)))
-void xavier(Mat *m, int distribution, int in, int out) {
-    if (m == NULL || m->data == NULL || in + out <= 0) {
-        return;
+//Returns MAT_ERR_ARG for a bad matrix, a non-positive in/out, or a distribution other than 0 or 1.
+int xavier(Mat *m, int distribution, int in, int out) {
+    if (!mat_valid(m) || in <= 0 || out <= 0) {
+        return MAT_ERR_ARG;
     }
     if (distribution == 0) {
         fill_random(m, 0, sqrtf(2.0f / (float)(in + out)));
     } else if (distribution == 1) {
         fill_random(m, 1, sqrtf(6.0f / (float)(in + out)));
+    } else {
+        return MAT_ERR_ARG;
     }
+    return MAT_OK;
 }
 
 //0: Normal: Mean = 0, Standard Deviation = sqrt(2/in)
 //1: Uniform: (-sqrt(6/in), sqrt(6/in))
-void he(Mat *m, int distribution, int in) {
-    if (m == NULL || m->data == NULL || in <= 0) {
-        return;
+//Returns MAT_ERR_ARG for a bad matrix, a non-positive in, or a distribution other than 0 or 1.
+int he(Mat *m, int distribution, int in) {
+    if (!mat_valid(m) || in <= 0) {
+        return MAT_ERR_ARG;
     }
     if (distribution == 0) {
         fill_random(m, 0, sqrtf(2.0f / (float)in));
     } else if (distribution == 1) {
         fill_random(m, 1, sqrtf(6.0f / (float)in));
+    } else {
+        return MAT_ERR_ARG;
     }
+    return MAT_OK;
 }
