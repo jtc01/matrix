@@ -20,6 +20,12 @@ ffibuilder.set_source(
 ffibuilder.cdef("""
 typedef struct { float *data; int rows; int cols; int stride; int owns; } Mat;
 
+/* lifecycle (used by matlib.Matrix) */
+Mat *mat_new(int rows, int cols);
+void mat_delete(Mat *m);
+int  mat_copy(const Mat *src, Mat *dst);
+void mat_fill(Mat *m, float value);
+
 /* matrix multiplication */
 int  mat_gemm(const Mat *a, int trans_a, const Mat *b, int trans_b,
               Mat *result, float alpha, float beta);

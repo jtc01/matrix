@@ -41,8 +41,8 @@ EXPECTED_API = {
 
 
 def test_public_api_is_complete():
-    assert set(matlib.__all__) == EXPECTED_API
-    for name in EXPECTED_API:
+    assert set(matlib.__all__) == EXPECTED_API | {"Matrix"}
+    for name in EXPECTED_API | {"Matrix"}:
         assert callable(getattr(matlib, name)), name
 
 

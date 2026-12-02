@@ -77,6 +77,8 @@ def _out_for(out, shape, name):
     shape = tuple(shape)
     if out is None:
         return np.empty(shape, dtype=np.float32)
+    if not isinstance(out, np.ndarray) and callable(getattr(out, "numpy", None)):
+        out = out.numpy()                               # a matlib.Matrix: use its buffer
     if not isinstance(out, np.ndarray):
         raise ValueError(f"{name}: out must be a NumPy array")
     if out.dtype != np.float32:
@@ -113,13 +115,16 @@ def _scalar(name, fn, a, x, out):
 
 def _inplace(name, fn, a, x):
     """In-place ops must modify the caller's array, so they never convert or copy."""
+    original = a
+    if not isinstance(a, np.ndarray) and callable(getattr(a, "numpy", None)):
+        a = a.numpy()                                   # a matlib.Matrix: modify its buffer
     if (not isinstance(a, np.ndarray) or a.dtype != np.float32 or a.ndim != 2
             or not a.flags.c_contiguous or not a.flags.writeable):
         raise ValueError(f"{name}: needs a writable, C-contiguous, 2-D float32 array")
     if a.size == 0:
         raise ValueError("empty arrays are not supported")
     _check(fn(_Mat(a).mat, float(x)), name, a)
-    return a
+    return original
 
 
 def _axis2(axis, name):
